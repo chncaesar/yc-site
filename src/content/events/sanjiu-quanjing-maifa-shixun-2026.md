@@ -30,8 +30,6 @@ pubDate: '2026-11-29'
 
 ![往期学员反馈 10](https://zjc-public.oss-cn-hangzhou.aliyuncs.com/yc-site/events/sanjiu-quanjing-maifa-shixun-2026/10.jpg)
 
-更多学员反馈，滑动查看 》》
-
 ### 41期新老学员反馈
 
 > 我现在门诊量是全院的一半，毕业就学的三九全景脉法，学了直接可以用，一点弯路没走。
