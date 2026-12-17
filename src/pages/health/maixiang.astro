@@ -1,0 +1,310 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import '../../styles/pulse-atlas.css';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <BaseHead title="九种脉象动态图谱 · 三九全景脉法" description="中医把脉，到底在摸什么？通过三九全景脉法互动图谱，慢放、暂停、对比和脉、紧脉等九种脉象的血管搏动和指下节律。仅供教学参考。" />
+  </head>
+  <body>
+    <Header />
+    <main class="page-grid">
+      <header class="atlas-header">
+        <div class="header-text">
+          <p class="kicker"><a href="/health/">健康科普</a> / 三九全景脉法</p>
+          <h1 class="display-title">九种脉象动态图谱</h1>
+          <p class="subhead-moss">点选脉象，看血管搏动与指下波形。</p>
+          <p class="header-axiom">波形及数值为教学模拟，仅供学习参考，不作为诊断和用药依据。</p>
+          <noscript>动画需要浏览器支持，请开启 JavaScript 后刷新页面。</noscript>
+        </div>
+        <div class="seal-stamp" aria-hidden="true">脉势九象</div>
+      </header>
+
+      <section class="control-bar" aria-label="视图与播放控制">
+        <div>
+          <span class="group-label">寒热属性筛选</span>
+          <div class="control-group" role="group" aria-label="寒热属性筛选">
+            <button type="button" class="atlas-button btn-compact is-active" data-filter="all">全部九脉</button>
+            <button type="button" class="atlas-button btn-compact" data-filter="可寒可热">可寒可热</button>
+            <button type="button" class="atlas-button btn-compact" data-filter="寒">寒象</button>
+            <button type="button" class="atlas-button btn-compact" data-filter="热">热象</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="group-label">播放与对比</span>
+          <div class="control-group">
+            <button type="button" id="btn-play-toggle" class="atlas-button btn-compact is-active" aria-pressed="true">暂停动态</button>
+            <button type="button" id="btn-speed-05" class="atlas-button btn-compact">0.5× 慢放</button>
+            <button type="button" id="btn-speed-10" class="atlas-button btn-compact is-active">1× 常速</button>
+            <button type="button" id="btn-speed-15" class="atlas-button btn-compact">1.5× 加速</button>
+            <button type="button" id="btn-annotations" class="atlas-button btn-compact is-active" aria-pressed="true">标注：开</button>
+            <button type="button" id="btn-audio" class="atlas-button btn-compact" aria-pressed="false">脉音：关</button>
+            <button type="button" id="btn-compare" class="atlas-button btn-compact btn-accent" aria-pressed="false">双脉同屏对比</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="pulse-selector-section" aria-label="九种脉象切换">
+        <div id="pulse-grid" class="pulse-grid"></div>
+
+        <div id="compare-bar" class="compare-selector-bar">
+          <div class="compare-field">
+            <label class="group-label" for="select-pulse-a">主察脉象（朱红）</label>
+            <select id="select-pulse-a" class="compare-select"></select>
+          </div>
+          <div class="compare-field">
+            <label class="group-label" for="select-pulse-b">参照脉象（墨绿）</label>
+            <select id="select-pulse-b" class="compare-select"></select>
+          </div>
+          <div class="compare-field">
+            <span class="group-label">对比提示</span>
+            <span id="compare-hint" class="dimension-sub">推荐对比：紧脉 vs 和脉（辨高潮波肩），或 躁脉 vs 洪脉（辨降缓与骤落）。</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="stage-wrapper" aria-label="脉象双维动态仿真舞台">
+        <div id="stages-container" class="stages-container">
+          <!-- Primary Stage A -->
+          <article id="stage-a" class="stage-card">
+            <div class="stage-header">
+              <div class="stage-title-wrap">
+                <h2 id="a-title" class="stage-pulse-title"></h2>
+                <span id="a-pinyin" class="stage-pulse-pinyin"></span>
+              </div>
+              <div class="stage-tags">
+                <span id="a-nature-tag" class="tag-chip"></span>
+                <span id="a-rate-tag" class="tag-chip is-focal"></span>
+                <div id="hong-variant-wrap" class="variant-toggle">
+                  <button type="button" id="btn-hong-strong" class="atlas-button btn-compact is-active">洪而大力（热象）</button>
+                  <button type="button" id="btn-hong-weak" class="atlas-button btn-compact">洪而弱力（寒象）</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="dimensions-grid">
+              <div class="dimension-block">
+                <div class="dimension-head">
+                  <h3 class="dimension-title">血管搏动</h3>
+                  <span id="a-vessel-sub" class="dimension-sub">左：桡动脉横截面张力 · 右：纵段横向搏动与血流</span>
+                </div>
+                <div class="canvas-frame vessel-frame">
+                  <canvas id="canvas-vessel-a" class="pulse-canvas" aria-label="主脉脉管横向状态动态图"></canvas>
+                </div>
+              </div>
+
+              <div class="dimension-block">
+                <div class="dimension-head">
+                  <h3 class="dimension-title">指下节律</h3>
+                  <span id="a-wave-sub" class="dimension-sub">6秒标准视窗 · 右侧同步指腹顶起高度条</span>
+                </div>
+                <div class="canvas-frame wave-frame">
+                  <canvas id="canvas-wave-a" class="pulse-canvas" aria-label="主脉指下节律实时示波图"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="telemetry-strip">
+              <div class="telemetry-cell is-cinnabar">
+                <div class="telemetry-label">当前脉管横向扩张比</div>
+                <div id="a-tel-caliber" class="telemetry-val"></div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="telemetry-label">管壁张力状态</div>
+                <div id="a-tel-tension" class="telemetry-val"></div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="telemetry-label">指下波形节律</div>
+                <div id="a-tel-rhythm" class="telemetry-val"></div>
+              </div>
+              <div class="telemetry-cell is-cinnabar">
+                <div class="telemetry-label">当前指下触感</div>
+                <div id="a-tel-feel" class="telemetry-val"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Secondary Stage B (Compare Mode) -->
+          <article id="stage-b" class="stage-card is-pulse-b" style="display: none;">
+            <div class="stage-header">
+              <div class="stage-title-wrap">
+                <h2 id="b-title" class="stage-pulse-title"></h2>
+                <span id="b-pinyin" class="stage-pulse-pinyin"></span>
+              </div>
+              <div class="stage-tags">
+                <span id="b-nature-tag" class="tag-chip"></span>
+                <span id="b-rate-tag" class="tag-chip is-focal"></span>
+              </div>
+            </div>
+
+            <div class="dimensions-grid">
+              <div class="dimension-block">
+                <div class="dimension-head">
+                  <h3 class="dimension-title">血管搏动</h3>
+                  <span class="dimension-sub">同期同速横截面与纵段对比</span>
+                </div>
+                <div class="canvas-frame vessel-frame">
+                  <canvas id="canvas-vessel-b" class="pulse-canvas" aria-label="参照脉脉管横向状态动态图"></canvas>
+                </div>
+              </div>
+
+              <div class="dimension-block">
+                <div class="dimension-head">
+                  <h3 class="dimension-title">指下节律</h3>
+                  <span class="dimension-sub">6秒同步时间轴对比</span>
+                </div>
+                <div class="canvas-frame wave-frame">
+                  <canvas id="canvas-wave-b" class="pulse-canvas" aria-label="参照脉指下节律实时示波图"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="telemetry-strip">
+              <div class="telemetry-cell">
+                <div class="telemetry-label">当前脉管横向扩张比</div>
+                <div id="b-tel-caliber" class="telemetry-val"></div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="telemetry-label">管壁张力状态</div>
+                <div id="b-tel-tension" class="telemetry-val"></div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="telemetry-label">指下波形节律</div>
+                <div id="b-tel-rhythm" class="telemetry-val"></div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="telemetry-label">当前指下触感</div>
+                <div id="b-tel-feel" class="telemetry-val"></div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Manual Time Scrubber (useful when paused or prefers-reduced-motion) -->
+        <div class="scrub-bar">
+          <label class="scrub-label" for="time-scrubber">拖动时间轴可暂停并逐帧查看</label>
+          <input id="time-scrubber" class="scrub-slider" type="range" min="0" max="12000" step="16" value="0">
+          <span id="scrub-time-readout" class="dimension-sub">t = 0.00 s</span>
+        </div>
+      </section>
+
+      <!-- Clinical Analysis & Three-Factor Breakdown -->
+      <section class="analysis-grid" aria-label="脉象三要素与临床机理精要">
+        <div class="washi-card">
+          <div>
+            <h2 class="washi-card-title">脉势三要素拆解</h2>
+            <p class="washi-card-note">依据《三九全景脉法》：脉势核心看幅度、力度与节奏</p>
+          </div>
+
+          <div class="triad-list">
+            <div class="triad-item">
+              <div class="triad-row">
+                <span class="triad-name">幅度（管径大小 / 波幅）</span>
+                <span id="triad-amp-text" class="triad-desc"></span>
+              </div>
+              <div class="triad-track">
+                <div id="triad-amp-bar" class="triad-fill"></div>
+              </div>
+            </div>
+
+            <div class="triad-item">
+              <div class="triad-row">
+                <span class="triad-name">力度（应指强弱 / 张力）</span>
+                <span id="triad-force-text" class="triad-desc"></span>
+              </div>
+              <div class="triad-track">
+                <div id="triad-force-bar" class="triad-fill is-cinnabar"></div>
+              </div>
+            </div>
+
+            <div class="triad-item">
+              <div class="triad-row">
+                <span class="triad-name">节奏（频率快慢与规律度）</span>
+                <span id="triad-rhythm-text" class="triad-desc"></span>
+              </div>
+              <div class="triad-track">
+                <div id="triad-rhythm-bar" class="triad-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mono-block">
+            <h3 class="mono-heading">维度一 · 脉管横向状态实解</h3>
+            <p id="detail-dim1" class="mono-text"></p>
+          </div>
+
+          <div class="mono-block">
+            <h3 class="mono-heading">维度二 · 指下节律波形实解</h3>
+            <p id="detail-dim2" class="mono-text"></p>
+          </div>
+        </div>
+
+        <div class="washi-card">
+          <div>
+            <h2 id="detail-mono-title" class="washi-card-title"></h2>
+            <p id="detail-mono-sub" class="washi-card-note"></p>
+          </div>
+
+          <div class="monograph-grid">
+            <div class="mono-block">
+              <h3 class="mono-heading">脉象特征</h3>
+              <p id="detail-feature" class="mono-text"></p>
+            </div>
+
+            <div class="mono-block">
+              <h3 class="mono-heading">形成机理</h3>
+              <div id="detail-mechanism"></div>
+            </div>
+
+            <div class="mono-block">
+              <h3 class="mono-heading">主证归属</h3>
+              <p id="detail-syndrome" class="mono-text"></p>
+            </div>
+
+            <div class="mono-block">
+              <h3 class="mono-heading">治法方略</h3>
+              <p id="detail-treatment" class="mono-text"></p>
+            </div>
+          </div>
+
+          <div id="detail-callout-wrap" class="mono-block is-callout">
+            <h3 class="mono-heading">临床鉴别与兼脉要点</h3>
+            <p id="detail-diff" class="mono-text"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Full 9-Pulse Quick Reference Matrix -->
+      <section class="matrix-section" aria-label="九种脉象双维特征总览表">
+        <h2 class="section-heading">九种脉象一览（点选一行查看动画）</h2>
+        <div class="table-scroll">
+          <table class="kiln-table">
+            <thead>
+              <tr>
+                <th>脉象</th>
+                <th>寒热属性</th>
+                <th>节律频次</th>
+                <th>脉管横向状态</th>
+                <th>指下节律波形特征</th>
+                <th>主证归属</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="atlas-footer">
+        <span>资料整理：《三九全景脉法—脉诊篇（脉象动图）》与脉象波形动效规范</span>
+        <span>注：6秒标准视窗直观对应每屏跳数（如 7 跳/屏 ≈ 70 次/分，11 跳/屏 ≈ 110 次/分），支持 0.5× 慢放辨析细微波形转折。</span>
+      </footer>
+    </main>
+    <Footer />
+    <script src="../../scripts/pulse-atlas.js"></script>
+  </body>
+</html>

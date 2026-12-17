@@ -124,6 +124,8 @@ pubDate: '2026-11-29'
 
 图：他独创的脉诊模型，将指下难明的指感具象化，可重复练习了。
 
+**[试试三九全景脉法互动图谱｜切换九种脉象，慢放对比波形 →](/health/maixiang/)**
+
 自其著作《三九全景脉法》出版后，他被邀请自全国讲学，短短几年，已举行41场培训。
 
 ![受邀全国讲授三九脉法 1](https://zjc-public.oss-cn-hangzhou.aliyuncs.com/yc-site/events/sanjiu-quanjing-maifa-shixun-2026/21.jpg)

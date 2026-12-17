@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import PulseAtlasCard from '../components/PulseAtlasCard.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 const interviews = (await getCollection('interview')).sort(
@@ -78,6 +79,7 @@ const otherFeatured = healthPosts.slice(0, 3);
 					<h2 class="section-title">健康科普</h2>
 					<a class="featured-more" href="/health/">查看全部 →</a>
 				</div>
+				<PulseAtlasCard />
 				<ul class="cards">
 					{otherFeatured.map((post) => (
 						<li class="card">

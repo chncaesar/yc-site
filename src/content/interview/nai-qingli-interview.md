@@ -321,6 +321,8 @@ heroImage: 'https://zjc-public.oss-cn-hangzhou.aliyuncs.com/yc-site/interview/na
 
 他独创的脉诊模型，将指下难明的摸脉感受具象化。
 
+**[看互动图谱｜把和脉和紧脉放在一起，看看指下的起伏有什么不同 →](/health/maixiang/)**
+
 他甚至能根据《伤寒论》方剂推导出患者具体脉象。
 
 ![乃清礼医师讲授三九脉法](https://zjc-public.oss-cn-hangzhou.aliyuncs.com/yc-site/interview/nai-qingli-interview/img_19.jpg)
