@@ -31,13 +31,6 @@ export const doctors: Doctor[] = [
 		interviews: ['cai-liangjun-interview', 'cai-liangjun-2025'],
 	},
 	{
-		name: '来建琴',
-		slug: 'lai-jianqin',
-		city: '杭州',
-		specialties: ['脾胃病', '胃肠炎', '失眠', '萎缩性胃炎', '疑难杂症'],
-		interviews: ['lai-jianqin-interview'],
-	},
-	{
 		name: '卢继东',
 		slug: 'lu-jidong',
 		city: '杭州',
